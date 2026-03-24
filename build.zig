@@ -9,6 +9,7 @@ pub fn build(b: *std.Build) void {
 
     const strip = b.option(bool, "strip", "Strip binary") orelse false;
     const backend = b.option(Backend, "backend", "Choose backend") orelse .cpu;
+    const lib_only = b.option(bool, "lib_only", "Only build the library, skip executables") orelse false;
 
     const options = Options{
         .target = target,
@@ -18,11 +19,13 @@ pub fn build(b: *std.Build) void {
     };
     const llama = buildLlamaCpp(b, options);
 
-    buildRun(b, llama, options);
-    buildBench(b, llama, options);
-    buildServer(b, llama, options);
+    if (!lib_only) {
+        buildRun(b, llama, options);
+        buildBench(b, llama, options);
+        buildServer(b, llama, options);
 
-    buildDemo(b, llama, options);
+        buildDemo(b, llama, options);
+    }
 }
 
 const Options = struct {
