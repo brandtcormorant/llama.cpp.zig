@@ -5,7 +5,7 @@
     .minimum_zig_version = "0.15.1",
     .dependencies = .{
         .ggml = .{
-            .url = "git+https://github.com/ggml-org/llama.cpp#d969e933e172821b4519f66aa4b660bc0846b320",
+            .url = "git+https://github.com/ggml-org/llama.cpp#58c3805840b516b2a88ff867ccf7bb41dba79951",
             .hash = "N-V-__8AALaQvgek2DWXZYQJjUMFbchmrod26tmjPcSRJ0fG",
         },
         .shaderc = .{

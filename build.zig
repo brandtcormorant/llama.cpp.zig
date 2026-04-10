@@ -9,7 +9,7 @@ pub fn build(b: *std.Build) void {
 
     const strip = b.option(bool, "strip", "Strip binary") orelse false;
     const backend = b.option(Backend, "backend", "Choose backend") orelse .cpu;
-    const lib_only = b.option(bool, "lib_only", "Only build the library, skip executables") orelse false;
+    const lib_only = b.option(bool, "lib_only", "Only build the library, skip executables") orelse true;
 
     const options = Options{
         .target = target,
