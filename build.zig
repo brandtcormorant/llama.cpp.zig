@@ -17,13 +17,13 @@ pub fn build(b: *std.Build) void {
         .backend = backend,
         .strip = strip,
     };
+
     const llama = buildLlamaCpp(b, options);
 
     if (!lib_only) {
         buildRun(b, llama, options);
         buildBench(b, llama, options);
         buildServer(b, llama, options);
-
         buildDemo(b, llama, options);
     }
 }
@@ -44,7 +44,6 @@ fn buildLlamaCpp(
     b: *std.Build,
     options: Options,
 ) *std.Build.Step.Compile {
-    // upstream llama.cpp
     const llama_dep = b.dependency("llama_cpp", .{});
 
     var mod = b.addModule(
@@ -95,7 +94,6 @@ fn buildLlamaCpp(
         .flags = cppflags,
     });
 
-    // each model cpp
     var model_files = std.array_list.Managed([]const u8).init(b.allocator);
     defer model_files.deinit();
 
@@ -103,13 +101,16 @@ fn buildLlamaCpp(
     const io = b.graph.io;
     var iterable_dir = std.Io.Dir.cwd().openDir(io, src_shader_path.getPath(b), .{ .iterate = true }) catch @panic("failed to open generated shaders dir");
     defer iterable_dir.close(io);
+
     var it = iterable_dir.iterate();
+
     while (it.next(io) catch @panic("failed to iterate models dir")) |entry| {
         if (std.mem.endsWith(u8, entry.name, ".cpp")) {
             const cpp = b.dupe(entry.name);
             model_files.append(cpp) catch @panic("failed to add model cpp");
         }
     }
+
     mod.addCSourceFiles(.{
         .root = llama_dep.path("src/models"),
         .files = model_files.items,
@@ -124,6 +125,7 @@ fn buildLlamaCpp(
             .backend = options.backend,
         },
     );
+
     const ggml_lib = ggml_dep.artifact("ggml");
     mod.linkLibrary(ggml_lib);
     mod.lib_paths.appendSlice(b.allocator, ggml_lib.root_module.lib_paths.items) catch unreachable;
@@ -136,6 +138,7 @@ fn buildLlamaCpp(
         .root_module = mod,
         .linkage = .static,
     });
+
     b.installArtifact(lib);
 
     lib.installLibraryHeaders(ggml_lib);
